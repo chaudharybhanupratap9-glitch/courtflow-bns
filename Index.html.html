@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CourtFlow OS — IPC → BNS Section Converter | Free Legal Tool</title>
+<meta name="description" content="Free tool: IPC to BNS, CrPC to BNSS, IEA to BSA section converter in Hindi. Used by district court advocates across India.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600&family=Libre+Baskerville:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f1f3d;
+    --navy2: #1a2f52;
+    --gold: #c9983a;
+    --gold-light: #f0c86a;
+    --cream: #faf8f4;
+    --white: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --border: #e5e0d8;
+    --success: #0f6e56;
+    --success-bg: #e1f5ee;
+    --danger: #991b1b;
+    --danger-bg: #fef2f2;
+    --warn-bg: #fffbeb;
+    --warn: #92400e;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(15,31,61,0.08), 0 4px 16px rgba(15,31,61,0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  /* ---- HEADER ---- */
+  .header {
+    background: var(--navy);
+    padding: 0 20px;
+    border-bottom: 2px solid var(--gold);
+  }
+  .header-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0;
+    gap: 12px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: var(--gold);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; font-weight: 500;
+    color: var(--navy);
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+  .logo-text { line-height: 1.2; }
+  .logo-name { font-size: 15px; font-weight: 700; color: var(--white); letter-spacing: -.3px; }
+  .logo-sub { font-size: 10px; color: rgba(255,255,255,0.5); font-family: sans-serif; letter-spacing: .05em; text-transform: uppercase; }
+  .free-badge {
+    background: rgba(201,152,58,0.15);
+    border: 1px solid rgba(201,152,58,0.4);
+    color: var(--gold-light);
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-family: sans-serif;
+    font-weight: 600;
+    letter-spacing: .05em;
+    white-space: nowrap;
+  }
+  /* ---- HERO ---- */
+  .hero {
+    background: var(--navy);
+    padding: 28px 20px 32px;
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: clamp(22px, 5vw, 32px);
+    color: var(--white);
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+  .hero h1 span { color: var(--gold-light); }
+  .hero-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.6);
+    font-family: sans-serif;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+  /* ---- MAIN ---- */
+  .main { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  /* ---- TABS ---- */
+  .tabs {
+    display: flex;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .tab-btn {
+    flex: 1; padding: 10px 6px;
+    border: none; cursor: pointer;
+    border-radius: 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; font-weight: 500;
+    color: var(--muted);
+    background: transparent;
+    transition: all .15s;
+    line-height: 1.3;
+  }
+  .tab-btn:hover { background: var(--cream); color: var(--text); }
+  .tab-btn.active {
+    background: var(--navy);
+    color: var(--white);
+    box-shadow: 0 1px 4px rgba(15,31,61,0.2);
+  }
+  .tab-label-main { font-size: 12px; display: block; }
+  .tab-label-sub { font-size: 10px; opacity: .7; display: block; margin-top: 2px; }
+  /* ---- SEARCH BOX ---- */
+  .search-wrap { position: relative; margin-bottom: 16px; }
+  .search-input {
+    width: 100%;
+    padding: 16px 56px 16px 20px;
+    font-size: 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    outline: none;
+    transition: border-color .15s;
+    letter-spacing: .05em;
+  }
+  .search-input:focus { border-color: var(--navy); }
+  .search-input::placeholder { color: #ccc; font-size: 18px; }
+  .search-btn {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    background: var(--navy); color: var(--white);
+    border: none; cursor: pointer;
+    width: 40px; height: 40px; border-radius: 8px;
+    font-size: 18px; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .search-btn:hover { background: var(--navy2); }
+  .search-hint { font-size: 12px; color: var(--muted); font-family: sans-serif; margin-bottom: 20px; }
+  /* ---- RESULT CARD ---- */
+  .result-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 16px;
+    animation: slideIn .2s ease;
+  }
+  @keyframes slideIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  .result-header {
+    background: var(--navy);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .section-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sec-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .sec-old { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.8); }
+  .sec-arrow { color: var(--gold); font-size: 18px; }
+  .sec-new { background: var(--gold); color: var(--navy); font-weight: 600; }
+  .result-title {
+    font-size: 15px; font-weight: 700; color: var(--white);
+    flex: 1; min-width: 180px;
+    line-height: 1.3;
+  }
+  .result-body { padding: 20px; }
+  .hindi-box {
+    background: #f8f6f0;
+    border-left: 3px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .hindi-label {
+    font-size: 10px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--gold);
+    font-family: sans-serif; margin-bottom: 6px;
+  }
+  .hindi-text {
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    font-size: 15px; line-height: 1.75;
+    color: var(--text);
+  }
+  .change-tag {
+    display: inline-block;
+    font-size: 11px; font-family: sans-serif; font-weight: 600;
+    padding: 3px 10px; border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .change-none { background: var(--success-bg); color: var(--success); }
+  .change-mod  { background: var(--warn-bg); color: var(--warn); }
+  .change-new  { background: var(--danger-bg); color: var(--danger); }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .meta-item {
+    background: var(--cream);
+    border-radius: 8px; padding: 10px 12px;
+  }
+  .meta-label { font-size: 10px; font-family: sans-serif; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; letter-spacing: .05em; }
+  .meta-val { font-size: 13px; font-family: sans-serif; font-weight: 600; color: var(--text); }
+  .meta-val.bail-yes { color: var(--success); }
+  .meta-val.bail-no  { color: var(--danger); }
+  /* ---- ACTION BUTTONS ---- */
+  .action-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 18px; border-radius: 8px;
+    font-family: sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: all .15s;
+    text-decoration: none;
+  }
+  .btn-wa {
+    background: #25D366; color: white;
+    flex: 1; justify-content: center;
+  }
+  .btn-wa:hover { background: #1da851; }
+  .btn-ai {
+    background: var(--navy); color: white;
+    flex: 1; justify-content: center;
+  }
+  .btn-ai:hover { background: var(--navy2); }
+  .btn-copy {
+    background: var(--cream); color: var(--text);
+    border: 1px solid var(--border);
+    flex: 1; justify-content: center;
+  }
+  .btn-copy:hover { background: var(--border); }
+  /* ---- AI EXPLANATION ---- */
+  .ai-result {
+    margin-top: 14px;
+    background: #f0f4ff;
+    border: 1px solid #c7d3f5;
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .ai-result-label { font-size: 10px; font-weight: 700; color: #3730a3; font-family: sans-serif; margin-bottom: 8px; letter-spacing: .08em; text-transform: uppercase; }
+  .ai-result-text { font-family: 'Noto Sans Devanagari', sans-serif; font-size: 14px; line-height: 1.8; color: var(--text); white-space: pre-wrap; }
+  .ai-loading { font-family: sans-serif; font-size: 13px; color: var(--muted); font-style: italic; }
+  /* ---- NOT FOUND ---- */
+  .not-found {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px; text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .not-found-icon { font-size: 32px; margin-bottom: 10px; }
+  .not-found h3 { font-size: 16px; margin-bottom: 6px; }
+  .not-found p { font-size: 13px; color: var(--muted); font-family: sans-serif; line-height: 1.6; }
+  /* ---- EMAIL GATE ---- */
+  .gate-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(15,31,61,0.85);
+    z-index: 100;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .gate-overlay.show { display: flex; }
+  .gate-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 32px 28px;
+    max-width: 400px; width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  .gate-icon { font-size: 40px; margin-bottom: 14px; }
+  .gate-card h2 { font-size: 20px; margin-bottom: 8px; line-height: 1.3; }
+  .gate-card p { font-size: 13px; color: var(--muted); font-family: sans-serif; margin-bottom: 20px; line-height: 1.6; }
+  .gate-input {
+    width: 100%; padding: 12px 16px;
+    border: 2px solid var(--border); border-radius: 8px;
+    font-size: 15px; font-family: sans-serif;
+    margin-bottom: 10px; outline: none;
+    transition: border-color .15s;
+  }
+  .gate-input:focus { border-color: var(--navy); }
+  .gate-submit {
+    width: 100%; padding: 13px;
+    background: var(--navy); color: white;
+    border: none; border-radius: 8px;
+    font-size: 15px; font-weight: 600;
+    font-family: sans-serif; cursor: pointer;
+    transition: background .15s;
+  }
+  .gate-submit:hover { background: var(--navy2); }
+  .gate-skip { margin-top: 12px; font-size: 12px; color: var(--muted); font-family: sans-serif; cursor: pointer; text-decoration: underline; }
+  /* ---- POPULAR ---- */
+  .popular-section { margin-bottom: 24px; }
+  .popular-title { font-size: 11px; font-family: sans-serif; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
+  .popular-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 12px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500;
+    cursor: pointer; color: var(--navy); transition: all .15s;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .chip:hover { background: var(--navy); color: white; border-color: var(--navy); }
+  /* ---- COUNTER ---- */
+  .counter-bar {
+    background: var(--warn-bg); border: 1px solid #fbbf24;
+    border-radius: 8px; padding: 10px 14px;
+    font-family: sans-serif; font-size: 12px; color: var(--warn);
+    margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .counter-bar strong { font-weight: 700; }
+  /* ---- FOOTER ---- */
+  .footer { text-align: center; padding: 24px 16px; font-family: sans-serif; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); }
+  .disclaimer {
+    background: var(--warn-bg); border: 1px solid #fde68a;
+    border-radius: 8px; padding: 12px 16px;
+    font-family: sans-serif; font-size: 12px; color: var(--warn);
+    margin-bottom: 20px; line-height: 1.6;
+  }
+  @media (max-width: 480px) {
+    .search-input { font-size: 18px; padding: 14px 52px 14px 16px; }
+    .action-row { flex-direction: column; }
+    .meta-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">CF</div>
+      <div class="logo-text">
+        <div class="logo-name">CourtFlow OS</div>
+        <div class="logo-sub">Layer 3 — Law Conversion Engine</div>
+      </div>
+    </div>
+    <div class="free-badge">100% FREE</div>
+  </div>
+</div>
+
+<div class="hero">
+  <h1>IPC → BNS <span>Converter</span></h1>
+  <p class="hero-sub">Section number type karo — Hindi mein explanation aur naya section number turant milega. IPC, CrPC, IEA — teeno cover hain.</p>
+</div>
+
+<div class="main">
+
+  <div class="disclaimer">
+    <strong>Disclaimer:</strong> Yeh tool sirf reference ke liye hai. AI-generated information hai — court filing se pehle actual BNS/BNSS/BSA text se verify zaroor karein. Yeh legal advice nahi hai.
+  </div>
+
+  <!-- Counter bar (shown after 3 uses) -->
+  <div class="counter-bar" id="counterBar" style="display:none">
+    <span>⚡</span>
+    <span>Aapke <strong id="freeLeft">2</strong> free searches baaki hain. Unlimited access ke liye register karein — bilkul free!</span>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="setTab('ipc',this)">
+      <span class="tab-label-main">IPC → BNS</span>
+      <span class="tab-label-sub">Criminal offences</span>
+    </button>
+    <button class="tab-btn" onclick="setTab('crpc',this)">
+      <span class="tab-label-main">CrPC → BNSS</span>
+      <span class="tab-label-sub">Procedure</span>
+    </button>
+    <button class="tab-btn" onclick="setTab('iea',this)">
+      <span class="tab-label-main">IEA → BSA</span>
+      <span class="tab-label-sub">Evidence</span>
+    </button>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-wrap">
+    <input class="search-input" type="number" id="searchInput"
+      placeholder="420" min="1" max="600"
+      onkeydown="if(event.key==='Enter')doSearch()"
+      oninput="onInputChange()">
+    <button class="search-btn" onclick="doSearch()">→</button>
+  </div>
+  <div class="search-hint" id="searchHint">IPC section number type karein (jaise: 302, 420, 498A) aur Enter dabayein</div>
+
+  <!-- POPULAR CHIPS -->
+  <div class="popular-section">
+    <div class="popular-title">Commonly searched</div>
+    <div class="popular-chips" id="popularChips"></div>
+  </div>
+
+  <!-- RESULT AREA -->
+  <div id="resultArea"></div>
+
+</div>
+
+<!-- EMAIL GATE -->
+<div class="gate-overlay" id="gateOverlay">
+  <div class="gate-card">
+    <div class="gate-icon">⚖️</div>
+    <h2>5 free searches complete ho gayi</h2>
+    <p>Unlimited access ke liye apna email register karein. CourtFlow OS ke naye features ki update bhi milegi — bilkul free.</p>
+    <input class="gate-input" type="email" id="gateEmail" placeholder="aapka@email.com">
+    <button class="gate-submit" onclick="submitEmail()">Free mein unlock karein →</button>
+    <div class="gate-skip" onclick="skipGate()">Abhi nahi (5 aur free milenge)</div>
+  </div>
+</div>
+
+<div class="footer">
+  <p>CourtFlow OS &copy; 2025 &nbsp;|&nbsp; District Court Advocates ke liye banaya gaya &nbsp;|&nbsp; @legalhelp_agra</p>
+  <p style="margin-top:6px">Developed by Bhanu Pratap Singh — Legal Associate, Civil Court Agra</p>
+</div>
+
+<script>
+// ============================================================
+// DATA: IPC → BNS MAPPING
+// ============================================================
+const IPC_DATA = {
+  "34":  { new:"3(5)", title:"Samaan irade mein bhaagidari (Common Intention)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Magistrate", change:"none", hindi:"IPC ki Dhara 34 (Samaan irade ke saath kiya gaya kaam) ab BNS 2023 mein Dhara 3(5) ban gayi hai. Iska matlab wahi hai — agar kai logon ne ek hi irade se koi apradh kiya, to sab doshi maane jayenge. Koi badlaav nahin aaya." },
+  "107": { new:"45",   title:"Ubhaarana (Abetment)", bailable:"Bailable", cognizable:"Non-cognizable", trial:"Magistrate", change:"none", hindi:"IPC ki Dhara 107 (Abetment/Ubhaarana) ab BNS 2023 ki Dhara 45 ho gayi hai. Ubhaarane ka arth hai — kisi ko apradh karne ke liye uksaana, sahayta karna ya saazish karna. Saza wahi hai jo mool apradh ki hai." },
+  "120B":{ new:"61",   title:"Aaparaadhik Saazish (Criminal Conspiracy)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Sessions/Magistrate", change:"none", hindi:"IPC ki Dhara 120B (Aaparaadhik Saazish) ab BNS 2023 ki Dhara 61 ho gayi hai. Agar do ya do se adhik log milkar koi apradh karne ki saazish karte hain, to yeh dhara lagti hai. Koi mahatvapoorn badlaav nahin." },
+  "191": { new:"227",  title:"Jhooth Baat Kehna (Giving False Evidence)", bailable:"Bailable", cognizable:"Non-cognizable", trial:"Magistrate", change:"none", hindi:"IPC ki Dhara 191 (Jhooth gavahi dena) ab BNS ki Dhara 227 ho gayi hai. Court mein kasam khakar jhooth bolna ya jhootha tathya pesh karna is dhara ke antargat aata hai." },
+  "302": { new:"101",  title:"Hatya (Murder)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Sessions Court", change:"none", hindi:"IPC ki Dhara 302 (Hatya) ab BNS 2023 ki Dhara 101 ho gayi hai. Saza wahi hai — mrityu dand ya aajanm karavvas aur arth dand. Koi mahatvapoorn badlaav nahin aaya. Anusandhan aur bail ki prakriya BNSS ke antargat hogi." },
+  "304": { new:"105",  title:"Ghaatak Narhatya (Culpable Homicide)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Sessions Court", change:"none", hindi:"IPC ki Dhara 304 (Hatya na maanat jaane wali ghaatak narhatya) ab BNS ki Dhara 105 ho gayi hai. Part I: Aajanm karavvas ya 10 saal tak. Part II: 10 saal tak ya jurmana. Koi mahatvapoorn parivartan nahin." },
+  "304A":{ new:"106",  title:"Laaparvahi se Maut (Death by Negligence)", bailable:"Bailable", cognizable:"Cognizable", trial:"Magistrate", change:"none", hindi:"IPC ki Dhara 304A (Laaparvahi se hone wali maut) ab BNS ki Dhara 106 ho gayi hai. Do saal tak karavvas ya jurmana ya dono. Road accident mein maut ke maamlons mein yahi dhara lagti hai." },
+  "304B":{ new:"80",   title:"Dahej Mrityu (Dowry Death)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Sessions Court", change:"mod", hindi:"IPC ki Dhara 304B (Dahej Mrityu) ab BNS 2023 ki Dhara 80 ho gayi hai. Section number badal gaya hai par saza wahi hai — kam se kam 7 saal, adhiktam aajanm karavvas. Shaadi ke 7 saal ke andar aatmahatya ya mrityu hone par yeh dhara lagti hai." },
+  "306": { new:"108",  title:"Aatmahatya ka Ubhaarana (Abetment of Suicide)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Sessions Court", change:"none", hindi:"IPC ki Dhara 306 (Aatmahatya ke liye ubhaarana) ab BNS ki Dhara 108 ho gayi hai. 10 saal tak karavvas aur jurmana. BNS mein naya praavadhan joda gaya hai — agar nabalig, divyaang ya mansik rog se pidit vyakti ne aatmahatya ki to saza 10 saal se aajanm karavvas tak ho sakti hai." },
+  "307": { new:"109",  title:"Hatya ka Prayaas (Attempt to Murder)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Sessions Court", change:"none", hindi:"IPC ki Dhara 307 (Hatya ka prayaas) ab BNS ki Dhara 109 ho gayi hai. 10 saal tak karavvas aur jurmana. Agar pidit zakham ho jata hai to aajanm karavvas. Koi parivartan nahin." },
+  "312": { new:"88",   title:"Garbhapaat karaana (Causing Miscarriage)", bailable:"Bailable", cognizable:"Non-cognizable", trial:"Magistrate", change:"none", hindi:"IPC ki Dhara 312 (Garbhapaat karaana) ab BNS ki Dhara 88 ho gayi hai. Mahila ki razamandi se 3 saal tak, bina razamandi ke 7 saal tak karavvas. Koi mahatvapoorn parivartan nahin." },
+  "323": { new:"115",  title:"Marpit (Voluntarily Causing Hurt)", bailable:"Bailable", cognizable:"Non-cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 323 (Swaichhik roop se chot pahunchaana/Marpit) ab BNS ki Dhara 115 ho gayi hai. 1 saal tak karavvas ya 1000 rupaye jurmana ya dono. Aam jhagrhe ke maamlons mein yahi dhara lagti hai." },
+  "324": { new:"117",  title:"Khatarnaak Hathiyaar se Chot (Hurt by Dangerous Weapon)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Magistrate", change:"none", hindi:"IPC ki Dhara 324 (Khatarnaak hathiyaar ya saadhan se swaichhik roop se chot pahunchaana) ab BNS ki Dhara 117 ho gayi hai. 3 saal tak karavvas ya jurmana ya dono." },
+  "325": { new:"116",  title:"Gambheer Chot (Voluntarily Causing Grievous Hurt)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Magistrate", change:"none", hindi:"IPC ki Dhara 325 (Swaichhik roop se gambheer chot pahunchaana) ab BNS ki Dhara 116 ho gayi hai. 7 saal tak karavvas aur jurmana. Haath, paon tootna ya ghaav banana is mein aata hai." },
+  "326": { new:"118",  title:"Khatarnaak Hathiyaar se Gambheer Chot", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Sessions Court", change:"none", hindi:"IPC ki Dhara 326 (Khatarnaak hathiyaar se gambheer chot) ab BNS ki Dhara 118 ho gayi hai. Aajanm karavvas ya 10 saal tak, aur jurmana. Tezaab hamlaa (acid attack) ke liye alag Dhara 124 (BNS) banaayi gayi hai." },
+  "326A":{ new:"124",  title:"Tezaab Hamlaa (Acid Attack)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Sessions Court", change:"mod", hindi:"IPC ki Dhara 326A (Tezaab hamlaa) ab BNS ki Dhara 124 ho gayi hai. Kam se kam 10 saal aur adhiktam aajanm karavvas, aur jurmana. BNS mein is dhara ke praavadhan aur kathor bana diye gaye hain." },
+  "341": { new:"126",  title:"Gair-kanooni Rokna (Wrongful Restraint)", bailable:"Bailable", cognizable:"Non-cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 341 (Gair-kanooni rokna) ab BNS ki Dhara 126 ho gayi hai. 1 mahine tak karavvas ya 500 rupaye jurmana ya dono. Kisi ko raaste mein rokna ya apni marzi se kahin jaane se rokna is mein aata hai." },
+  "342": { new:"127",  title:"Gair-kanooni Kaed (Wrongful Confinement)", bailable:"Non-bailable", cognizable:"Non-cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 342 (Gair-kanooni kaed) ab BNS ki Dhara 127 ho gayi hai. 1 saal tak karavvas ya 1000 rupaye jurmana ya dono. Kisi ko kamare ya jagah mein band karna is mein aata hai." },
+  "354": { new:"74",   title:"Mahila ki Maryaadaa Bhangi (Assault on Woman)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Any Magistrate", change:"mod", hindi:"IPC ki Dhara 354 (Mahila ki shaalintaa bhangi karne ke irade se hamlaa) ab BNS ki Dhara 74 ho gayi hai. BNS mein saza aur sakht ki gayi hai — 1 saal se 5 saal tak karavvas, sirf jurmana pe nahin chhoota jaata." },
+  "354A":{ new:"75",   title:"Yaun Uttejana (Sexual Harassment)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Any Magistrate", change:"mod", hindi:"IPC ki Dhara 354A (Yaun uttejana) ab BNS ki Dhara 75 ho gayi hai. Ashleel comment, chhona, material dikhana — sab cover hai. BNS mein yeh dhara aur spasht aur vyaapak banayi gayi hai." },
+  "354B":{ new:"76",   title:"Kapre Utarwaane ki Koshish (Assault to Disrobe)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Sessions Court", change:"none", hindi:"IPC ki Dhara 354B (Kapre utarwaane ke irade se hamlaa) ab BNS ki Dhara 76 ho gayi hai. 3 saal se 7 saal tak karavvas aur jurmana." },
+  "354C":{ new:"77",   title:"Taaak-Jhaank (Voyeurism)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 354C (Voyeurism/Taaak-jhaank) ab BNS ki Dhara 77 ho gayi hai. Pehli baar: 1 se 3 saal; dobaara: 3 se 7 saal. Mahila ki private jagah ya intimate activities ko bina razamandi dekha/record karna." },
+  "354D":{ new:"78",   title:"Peechhaa Karna (Stalking)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 354D (Peechhaa karna/Stalking) ab BNS ki Dhara 78 ho gayi hai. Pehli baar: 3 saal tak; dobaara: 5 saal tak. Online stalking bhi is mein aata hai." },
+  "363": { new:"137",  title:"Apaharan (Kidnapping)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Sessions Court", change:"none", hindi:"IPC ki Dhara 363 (Apaharan ke liye saza) ab BNS ki Dhara 137 ho gayi hai. 7 saal tak karavvas aur jurmana. 16 saal se kam aayu ke ladke ya 18 saal se kam ladki ko le jaana India se apaharan hai." },
+  "376": { new:"63",   title:"Balaatkar (Rape)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Sessions Court", change:"mod", hindi:"IPC ki Dhara 376 (Balaatkar) ab BNS ki Dhara 63 ho gayi hai. Saza: 10 saal se aajanm karavvas tak. BNS mein balaatkar ki paribhasha aur vyaapak banayi gayi hai. Victim ki pahchaan saahar karna ab aur kathor jurm hai." },
+  "376D":{ new:"70",   title:"Saamuuhik Balaatkar (Gang Rape)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Sessions Court", change:"none", hindi:"IPC ki Dhara 376D (Saamuuhik Balaatkar) ab BNS ki Dhara 70 ho gayi hai. Saza: 20 saal se aajanm karavvas tak, aur jurmana. BNS mein 18 saal se kam pidit ke saath gang rape mein aajanm karavvas ya mrityu dand." },
+  "379": { new:"303",  title:"Chori (Theft)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 379 (Chori) ab BNS ki Dhara 303 ho gayi hai. 3 saal tak karavvas ya jurmana ya dono. Section number badla, saza nahin." },
+  "380": { new:"305",  title:"Ghar mein Chori (Theft in Dwelling)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 380 (Rehne wali jagah mein chori) ab BNS ki Dhara 305 ho gayi hai. 7 saal tak karavvas aur jurmana." },
+  "382": { new:"306",  title:"Nuksaan pahunchaane ki Tayaari ke baad Chori", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 382 ab BNS ki Dhara 306 ho gayi hai. Chori karne se pehle kisi ko nuksaan pahunchaane ki tayaari karna — 10 saal tak karavvas aur jurmana." },
+  "384": { new:"308",  title:"Udgrahaan (Extortion)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Magistrate", change:"none", hindi:"IPC ki Dhara 384 (Udgrahaan/Extortion) ab BNS ki Dhara 308 ho gayi hai. 3 saal tak karavvas ya jurmana ya dono. Dhamakakar paise, sampatti lena is mein aata hai." },
+  "392": { new:"309",  title:"Daka se Chori (Robbery)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Sessions Court", change:"none", hindi:"IPC ki Dhara 392 (Daka se Chori/Robbery) ab BNS ki Dhara 309 ho gayi hai. 10 saal tak karavvas aur jurmana. Highway par robbery mein 14 saal." },
+  "395": { new:"310",  title:"Dakaiti (Dacoity)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Sessions Court", change:"none", hindi:"IPC ki Dhara 395 (Dakaiti) ab BNS ki Dhara 310 ho gayi hai. Aajanm karavvas ya 10 saal tak karavvas aur jurmana. 5 ya adhik logon dwara milke daka dalna Dakaiti hai." },
+  "406": { new:"316",  title:"Biswas Bhangi (Criminal Breach of Trust)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Magistrate", change:"none", hindi:"IPC ki Dhara 406 (Biswas Bhangi/Criminal Breach of Trust) ab BNS ki Dhara 316 ho gayi hai. 3 saal tak karavvas ya jurmana ya dono. Kisi ki amanat ya paise le jaana aur waapas na karna." },
+  "409": { new:"316",  title:"Sarkaari Karmchaari dwara Biswas Bhangi", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Sessions Court", change:"none", hindi:"IPC ki Dhara 409 (Sarkaari ya Bank karmchaari dwara biswas bhangi) ab BNS ki Dhara 316 mein cover hai. Aajanm karavvas ya 10 saal tak. Yeh BNS 316 ke sub-section ke roop mein hai." },
+  "411": { new:"317",  title:"Chori ki Maal Kharidna (Receiving Stolen Property)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 411 (Jaante hue chori ki sampatti kharidna) ab BNS ki Dhara 317 ho gayi hai. 3 saal tak karavvas ya jurmana ya dono." },
+  "420": { new:"318",  title:"Dhoka (Cheating)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Magistrate", change:"none", hindi:"IPC ki Dhara 420 (Dhoka dekar sampatti haasil karna) ab BNS ki Dhara 318 ho gayi hai. 7 saal tak karavvas aur jurmana. Yeh sabse mashhoor section hai — 'Section 420' lagna arthat dhokhebaaz hona. BNS mein yahi arth hai, sirf number badla hai." },
+  "427": { new:"324",  title:"Nuksaan (Mischief causing damage)", bailable:"Bailable", cognizable:"Non-cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 427 (50 rupaye ya adhik ka nuksaan pahunchaana) ab BNS ki Dhara 324 ho gayi hai. 2 saal tak karavvas ya jurmana ya dono." },
+  "441": { new:"329",  title:"Kanooni Ullanghan (Criminal Trespass)", bailable:"Bailable", cognizable:"Non-cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 441 (Kanooni ullanghan/Criminal Trespass) ab BNS ki Dhara 329 ho gayi hai. Bina izaazat kisi ki zameen ya imaarat mein dakhil hona. 3 mahine tak karavvas ya 500 rupaye jurmana." },
+  "447": { new:"329",  title:"Criminal Trespass Saza (Punishment)", bailable:"Bailable", cognizable:"Non-cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 447 (Criminal Trespass ki saza) aur Dhara 441 dono ab BNS ki Dhara 329 mein combine ho gayi hain. Saza: 3 mahine tak karavvas ya 5000 rupaye jurmana (BNS mein jurmana amount badha hai)." },
+  "448": { new:"330",  title:"Ghar mein Ghusna (House Trespass)", bailable:"Non-bailable", cognizable:"Non-cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 448 (Ghar mein ghusna/House Trespass) ab BNS ki Dhara 330 ho gayi hai. 1 saal tak karavvas ya 1000 rupaye jurmana ya dono." },
+  "451": { new:"332",  title:"Apradh ke liye Ghar mein Ghusna", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 451 (Apradh karne ke irade se ghar mein ghusna) ab BNS ki Dhara 332 ho gayi hai. 2 saal tak karavvas aur jurmana." },
+  "465": { new:"336",  title:"Jaali Dastaavez (Forgery)", bailable:"Non-bailable", cognizable:"Non-cognizable", trial:"Magistrate", change:"none", hindi:"IPC ki Dhara 465 (Jaali Dastaavej banana/Forgery) ab BNS ki Dhara 336 ho gayi hai. 2 saal tak karavvas ya jurmana ya dono. Jhootha dastaavez banana ya sign karna is mein aata hai." },
+  "467": { new:"338",  title:"Kimti Dastaavez ki Jaali (Forgery of Valuable Security)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Sessions Court", change:"none", hindi:"IPC ki Dhara 467 (Kimti dastaavez ki jaali) ab BNS ki Dhara 338 ho gayi hai. Aajanm karavvas ya 10 saal tak aur jurmana. Will, power of attorney, bank document jaali karna is mein aata hai." },
+  "468": { new:"339",  title:"Dhoka ke liye Jaali (Forgery for Cheating)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Magistrate", change:"none", hindi:"IPC ki Dhara 468 (Dhoka karne ke uddeshya se jaali dastaavez banana) ab BNS ki Dhara 339 ho gayi hai. 7 saal tak karavvas aur jurmana." },
+  "471": { new:"340",  title:"Jaali Dastaavez Istemal Karna", bailable:"Non-bailable", cognizable:"Non-cognizable", trial:"Magistrate", change:"none", hindi:"IPC ki Dhara 471 (Jaali dastaavez ko asli jaanke istemal karna) ab BNS ki Dhara 340 ho gayi hai. Usi saza ka praavadhan jo Dhara 465 (Forgery) mein hai." },
+  "494": { new:"82",   title:"Doosri Shaadi (Bigamy)", bailable:"Bailable", cognizable:"Non-cognizable", trial:"Magistrate", change:"none", hindi:"IPC ki Dhara 494 (Pati ya patni ke jeete ji doosri shaadi) ab BNS ki Dhara 82 ho gayi hai. 7 saal tak karavvas ya jurmana ya dono." },
+  "498A":{ new:"85",   title:"Dahej Atyachaar / Pativaalik Kruurataa (Matrimonial Cruelty)", bailable:"Non-bailable", cognizable:"Cognizable", trial:"Magistrate", change:"none", hindi:"IPC ki Dhara 498A (Pati ya uske rishtedaaaron dwara kruurataa) ab BNS ki Dhara 85 ho gayi hai. 3 saal tak karavvas aur jurmana. Dahej maangna, maanasik ya shaareerik prataadana — sab cover hai. Yeh UP mein sabse zyaada FIR wali dhara hai." },
+  "499": { new:"356",  title:"Maan Hani (Defamation)", bailable:"Bailable", cognizable:"Non-cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 499 (Maan Hani/Defamation) ab BNS ki Dhara 356 ho gayi hai. Jhootha tathya kehna ya likhna jo kisi ki izzat ko nuksaan pahunchaaye." },
+  "500": { new:"356",  title:"Maan Hani ki Saza", bailable:"Bailable", cognizable:"Non-cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 500 (Maan Hani ki saza) ab BNS ki Dhara 356 mein hi hai. 2 saal tak karavvas ya jurmana ya dono." },
+  "503": { new:"351",  title:"Dhamki (Criminal Intimidation)", bailable:"Bailable", cognizable:"Non-cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 503 (Dhamki/Criminal Intimidation) ab BNS ki Dhara 351 ho gayi hai. Jaan se maarne, nuksaan pahunchaane ya badnaami ki dhamki dena is mein aata hai." },
+  "506": { new:"351",  title:"Dhamki Dene ki Saza", bailable:"Bailable/Non-bailable", cognizable:"Non-cognizable", trial:"Any Magistrate", change:"none", hindi:"IPC ki Dhara 506 (Dhamki dene ki saza) ab BNS ki Dhara 351 mein hai. Saadhaaran dhamki: 2 saal. Maut ya gambheer nuksaan ki dhamki: 7 saal." },
+  "509": { new:"79",   title:"Mahila ki Beizzati (Insult Modesty of Woman)", bailable:"Bailable", cognizable:"Cognizable", trial:"Any Magistrate", change:"mod", hindi:"IPC ki Dhara 509 (Mahila ki shaalintaa ko apmaan karne wala shabd/action) ab BNS ki Dhara 79 ho gayi hai. BNS mein yeh non-bailable bana diya gaya hai — pehle bailable tha. Saza: 3 saal tak karavvas aur jurmana." },
+};
+
+// ============================================================
+// DATA: CrPC → BNSS MAPPING
+// ============================================================
+const CRPC_DATA = {
+  "41":  { new:"35",  title:"Girastar (Warrant bina Girastar)", bailable:"—", cognizable:"—", trial:"—", change:"mod", hindi:"CrPC ki Dhara 41 (Warrant ke bina girastar karne ka adhikar) ab BNSS ki Dhara 35 ho gayi hai. BNSS mein ek mahatvapurn badlaav: Police ab har girastar mein likhit kaaran batana zaroori hai. Arrest ke 24 ghante ke andar ek accused ko magistrate ke saamne paish karna hoga." },
+  "82":  { new:"84",  title:"Faraar vyakti ke liye Udhoshna (Proclamation)", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"CrPC ki Dhara 82 (Faraar vyakti ke liye udhoshna/Proclamation) ab BNSS ki Dhara 84 ho gayi hai. Court faraar aasami ka naam newspaper aur sarkari jagah par lagwa sakti hai." },
+  "83":  { new:"85",  title:"Sampatti Jukti (Attachment of Property)", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"CrPC ki Dhara 83 (Faraar vyakti ki sampatti jukti/Attachment) ab BNSS ki Dhara 85 ho gayi hai. Faraar vyakti ki chall-achall sampatti kurk ki ja sakti hai." },
+  "154": { new:"173", title:"FIR (Prathamdrishti Soochana Riport)", bailable:"—", cognizable:"—", trial:"—", change:"mod", hindi:"CrPC ki Dhara 154 (FIR) ab BNSS ki Dhara 173 ho gayi hai. BNSS mein naya praavadhan: E-FIR ki suvidha di gayi hai. Peetit vyakti ghar baithe online FIR darj kara sakta hai. Police ko 3 din mein copy deni hogi." },
+  "155": { new:"174", title:"Non-Cognizable Case Ki Soochana", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"CrPC ki Dhara 155 (Non-cognizable mamlein mein soochana) ab BNSS ki Dhara 174 ho gayi hai. Non-cognizable case mein police Magistrate ki anumati ke bina jaanch nahi kar sakti." },
+  "156": { new:"175", title:"Police Jaanch ka Adhikar", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"CrPC ki Dhara 156 (Police adhikari ka jaanch karne ka adhikar) ab BNSS ki Dhara 175 ho gayi hai. Cognizable case mein police Magistrate ki anumati ke bina jaanch kar sakti hai." },
+  "161": { new:"180", title:"Gawaahon ki Jiraah (Examination of Witnesses)", bailable:"—", cognizable:"—", trial:"—", change:"mod", hindi:"CrPC ki Dhara 161 (Police dwara gawaahon ki jiraah) ab BNSS ki Dhara 180 ho gayi hai. BNSS mein audio-video recording ka praavadhan joda gaya hai — police bayan ab record kiya ja sakta hai." },
+  "164": { new:"183", title:"Ikbaaliya Bayan (Confession Recording)", bailable:"—", cognizable:"—", trial:"—", change:"mod", hindi:"CrPC ki Dhara 164 (Ikbaaliya bayan aur bayan recording) ab BNSS ki Dhara 183 ho gayi hai. BNSS mein electronic/digital recording maany hai. Magistrate dwara record kiya gaya bayan sabse majaboot saboot hai." },
+  "167": { new:"187", title:"Rimaand (Remand — 24 ghante baad)", bailable:"—", cognizable:"—", trial:"—", change:"mod", hindi:"CrPC ki Dhara 167 (24 ghante mein jaanch poori na hone par prakriya) ab BNSS ki Dhara 187 ho gayi hai — yeh RIMAAND ki dhara hai. BNSS mein naya: Serious offences mein police custody 15 din ki jagah puri jaanch mein 40/60 din tak ho sakti hai." },
+  "173": { new:"193", title:"Charge Sheet (Police Report)", bailable:"—", cognizable:"—", trial:"—", change:"mod", hindi:"CrPC ki Dhara 173 (Police officer ki jaanch poori hone par report/Charge Sheet) ab BNSS ki Dhara 193 ho gayi hai. BNSS mein Charge Sheet 90 din mein submit karna zaroori hai. Ab victim ko bhi charge sheet ki copy milegi." },
+  "190": { new:"210", title:"Cognizance (Adaalat ka Sangyaan)", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"CrPC ki Dhara 190 (Magistrate dwara apradh ka sangyaan/Cognizance) ab BNSS ki Dhara 210 ho gayi hai. Court FIR ya complaint ya police report dekhkar sangyaan leti hai." },
+  "200": { new:"223", title:"Fariyaadi Ka Bayan (Examination of Complainant)", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"CrPC ki Dhara 200 (Fariyaadi ka bayan lena) ab BNSS ki Dhara 223 ho gayi hai. Magistrate complaint milne par fariyaadi aur gawahon ka bayan kasam dilwaakar lete hain." },
+  "204": { new:"227", title:"Summons/Warrant Jaari Karna (Issue of Process)", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"CrPC ki Dhara 204 (Summons ya warrant jaari karna) ab BNSS ki Dhara 227 ho gayi hai. Sangyaan lene ke baad court accused ko summons ya warrant bhejti hai." },
+  "313": { new:"351", title:"Mulzim ka Bayan (Examination of Accused)", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"CrPC ki Dhara 313 (Mulzim ka bayan — Section 313 bayan) ab BNSS ki Dhara 351 ho gayi hai. Sazaa sunaayi jane se pehle judge mulzim se seedha sawaal karta hai bina kasam ke." },
+  "374": { new:"415", title:"Faisle ke Khilaf Appeal", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"CrPC ki Dhara 374 (Sazaa ke khilaf appeal) ab BNSS ki Dhara 415 ho gayi hai. Sessions Court ke faisale ke khilaf High Court mein appeal hoti hai." },
+  "437": { new:"480", title:"Zamaanat (Bail — Non-Bailable Offence)", bailable:"—", cognizable:"—", trial:"—", change:"mod", hindi:"CrPC ki Dhara 437 (Non-bailable offense mein bail) ab BNSS ki Dhara 480 ho gayi hai. BNSS mein naaya: 3 saal se kam saza wale cases mein bail dena hoga. Pehli baar ka apradhi aur beemaar/budhha — bail milne ki zyaada sambhavana." },
+  "438": { new:"482", title:"Anticipatory Bail (Agreem Zamaanat)", bailable:"—", cognizable:"—", trial:"—", change:"mod", hindi:"CrPC ki Dhara 438 (Agreem Zamaanat/Anticipatory Bail) ab BNSS ki Dhara 482 ho gayi hai. BNSS mein anticipatory bail mein time limit nahi — pehle 60 din ki limit thi kuch High Courts mein. Ab bail milne ke baad accused ko 7 din mein haazir hona hoga." },
+  "439": { new:"483", title:"Sessions Court/High Court ki Bail Shaktiyaan", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"CrPC ki Dhara 439 (Sessions Court aur High Court ki bail shaktiyaan) ab BNSS ki Dhara 483 ho gayi hai. Yeh court kisi bhi vyakti ko bail de sakti hai ya bail cancel kar sakti hai." },
+};
+
+// ============================================================
+// DATA: IEA → BSA MAPPING
+// ============================================================
+const IEA_DATA = {
+  "17":  { new:"15",  title:"Ikraar (Admission)", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"IEA ki Dhara 17 (Ikraar/Admission) ab BSA ki Dhara 15 ho gayi hai. Koi bhi baat jo ek paksha ne doosre ke daave ke baare mein manee ho, woh ikraar hai. Ikraar saboot ke taur par istemal hota hai." },
+  "24":  { new:"22",  title:"Lobh/Dhamki se Ikbaaliya Bayan", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"IEA ki Dhara 24 (Lobh, dhamki ya vaada se milaa ikbaaliya bayan maany nahi) ab BSA ki Dhara 22 ho gayi hai. Agar police ya koi adhikar mein vyakti ne lobh ya dhamki dekar bayan liya to woh court mein maany nahi hoga." },
+  "25":  { new:"23",  title:"Police ke Saamne Ikbaaliaya Bayan", bailable:"—", cognizable:"—", trial:"—", change:"mod", hindi:"IEA ki Dhara 25 (Police adhikari ke saamne ikbaaliya bayan) ab BSA ki Dhara 23 ho gayi hai. Yeh sabse mahatvapurn parivartan hai — IEA mein police ke saamne bayan bilkul maany nahi tha, lekin BSA mein police ke saamne video recorded bayan court le sakti hai niyantrit paristhitiyon mein." },
+  "26":  { new:"24",  title:"Police Hirasaat Mein Bayan", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"IEA ki Dhara 26 (Police hirasaat mein diya bayan) ab BSA ki Dhara 24 ho gayi hai. Hirasaat mein diya bayan maany nahi hoga unless Magistrate ke saamne diya gaya ho." },
+  "27":  { new:"25",  title:"Mulzim ke Bayan se Khoji Saboot (Discovery)", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"IEA ki Dhara 27 (Mulzim ke bayan se milne wala saboot/Discovery) ab BSA ki Dhara 25 ho gayi hai. Agar mulzim ke bayan se koi hathiyar, laash ya cheez milti hai, toh us bayan ka woh hissa maany hoga." },
+  "32":  { new:"26",  title:"Marne Wale Ka Bayan (Dying Declaration)", bailable:"—", cognizable:"—", trial:"—", change:"mod", hindi:"IEA ki Dhara 32 (Marne wale ka bayan/Dying Declaration) ab BSA ki Dhara 26 ho gayi hai. BSA mein mahapurn badlaav — electronic ya audio-visual format mein dying declaration maany hai. Yeh DV Act aur 304B maamlons mein bahut zaroori hai." },
+  "45":  { new:"39",  title:"Nishnaaton ki Raay (Expert Opinion)", bailable:"—", cognizable:"—", trial:"—", change:"mod", hindi:"IEA ki Dhara 45 (Nishnaaton ki raay/Expert Opinion) ab BSA ki Dhara 39 ho gayi hai. BSA mein Naye Experts: Electronic evidence expert, cyber expert ki raay ab specially maany hai. DNA report bhi formally expert evidence hai." },
+  "65":  { new:"57",  title:"Dayitwa Saboot (Secondary Evidence)", bailable:"—", cognizable:"—", trial:"—", change:"mod", hindi:"IEA ki Dhara 65 (Dvitiiy Saboot/Secondary Evidence) ab BSA ki Dhara 57 ho gayi hai. BSA mein electronic records ab Primary Evidence maane jayenge agar properly certified hain. Yeh digital forensic maamlons mein bahut important hai." },
+  "101": { new:"96",  title:"Saboot ka Bhaar (Burden of Proof)", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"IEA ki Dhara 101 (Saboot ka bhaar/Burden of Proof) ab BSA ki Dhara 96 ho gayi hai. Jo dawa kare, woh saboot kare — yeh mool niyam hai. Criminal case mein sarakaar par saboot ka bhaar hota hai." },
+  "102": { new:"97",  title:"Saboot Ka Bhaar Kispar (On Whom Burden Lies)", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"IEA ki Dhara 102 (Saboot ka bhaar kispar) ab BSA ki Dhara 97 ho gayi hai. Saboot ka bhaar us par hoga jo court se koi karyavahi karna chahta hai, ya jo dawa karta hai." },
+  "113B":{ new:"118", title:"Dahej Mrityu ki Dhaaranaa (Presumption)", bailable:"—", cognizable:"—", trial:"—", change:"none", hindi:"IEA ki Dhara 113B (Dahej mrityu ki dhaaranaa/Presumption) ab BSA ki Dhara 118 ho gayi hai. Agar mahila ki mrityu shaadi ke 7 saal ke andar dahej ke liye prataadana ke baad hoti hai, to court maanegi ki aasami doshi hai — jab tak woh khud nirdosh sabit na kar sake." },
+};
+
+// ============================================================
+// APP STATE
+// ============================================================
+let currentTab = 'ipc';
+let freeSearches = parseInt(localStorage.getItem('cf_searches') || '0');
+let unlocked = localStorage.getItem('cf_unlocked') === 'true';
+const MAX_FREE = 5;
+const MAX_FREE_BEFORE_WARN = 3;
+
+const POPULAR = {
+  ipc:  ['302','420','498A','307','376','323','304B','354','379','506'],
+  crpc: ['154','167','437','438','173','313','190','41'],
+  iea:  ['32','25','27','45','101','113B'],
+};
+
+function getCurrentData() {
+  return currentTab === 'ipc' ? IPC_DATA : currentTab === 'crpc' ? CRPC_DATA : IEA_DATA;
+}
+
+function getTabLabel() {
+  return currentTab === 'ipc' ? ['IPC','BNS'] : currentTab === 'crpc' ? ['CrPC','BNSS'] : ['IEA','BSA'];
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function setTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const hints = {
+    ipc:  'IPC section number type karein (jaise: 302, 420, 498A) aur Enter dabayein',
+    crpc: 'CrPC section number type karein (jaise: 154, 167, 437) aur Enter dabayein',
+    iea:  'IEA section number type karein (jaise: 25, 32, 45, 101) aur Enter dabayein',
+  };
+  document.getElementById('searchHint').textContent = hints[tab];
+  document.getElementById('searchInput').value = '';
+  document.getElementById('resultArea').innerHTML = '';
+  renderChips();
+}
+
+function renderChips() {
+  const chips = POPULAR[currentTab];
+  const [old, nw] = getTabLabel();
+  document.getElementById('popularChips').innerHTML = chips.map(s =>
+    `<div class="chip" onclick="searchSection('${s}')">${old} ${s}</div>`
+  ).join('');
+}
+
+// ============================================================
+// SEARCH
+// ============================================================
+function onInputChange() {
+  const val = document.getElementById('searchInput').value.trim();
+  if (val.length >= 2) doSearch(true);
+}
+
+function searchSection(sec) {
+  document.getElementById('searchInput').value = sec;
+  doSearch();
+}
+
+function doSearch(auto = false) {
+  const raw = document.getElementById('searchInput').value.trim().toUpperCase().replace('A','A');
+  const key = raw;
+
+  if (!key) return;
+
+  // Check gate
+  if (!unlocked && freeSearches >= MAX_FREE) {
+    document.getElementById('gateOverlay').classList.add('show');
+    return;
+  }
+
+  freeSearches++;
+  localStorage.setItem('cf_searches', freeSearches);
+
+  // Update counter
+  const left = Math.max(0, MAX_FREE - freeSearches);
+  if (freeSearches >= MAX_FREE_BEFORE_WARN && !unlocked) {
+    document.getElementById('counterBar').style.display = 'flex';
+    document.getElementById('freeLeft').textContent = left;
+  }
+
+  const data = getCurrentData();
+  const [oldCode, newCode] = getTabLabel();
+
+  // Try exact match first, then numeric
+  const numKey = key.replace(/\D/g,'');
+  const entry = data[key] || data[numKey] || data[key.replace(/^0+/,'')];
+
+  const area = document.getElementById('resultArea');
+
+  if (!entry) {
+    area.innerHTML = `
+      <div class="not-found">
+        <div class="not-found-icon">🔍</div>
+        <h3>${oldCode} ${key} — nahi mila</h3>
+        <p>Yeh section is database mein nahi hai. Section number dobara check karein.<br>Neeche diye popular sections mein se dekhein.</p>
+      </div>`;
+    return;
+  }
+
+  const changeClass = entry.change === 'none' ? 'change-none' : entry.change === 'mod' ? 'change-mod' : 'change-new';
+  const changeText  = entry.change === 'none' ? 'Koi parivartan nahin' : entry.change === 'mod' ? 'Kuch badlaav aaya hai' : 'Nayi dhara / Naya praavadhan';
+  const bailClass   = entry.bailable === 'Bailable' ? 'bail-yes' : entry.bailable === 'Non-bailable' ? 'bail-no' : '';
+
+  area.innerHTML = `
+    <div class="result-card">
+      <div class="result-header">
+        <div class="section-badge">
+          <span class="sec-num sec-old">${oldCode} ${key}</span>
+          <span class="sec-arrow">→</span>
+          <span class="sec-num sec-new">${newCode} ${entry.new}</span>
+        </div>
+        <div class="result-title">${entry.title}</div>
+      </div>
+      <div class="result-body">
+        <span class="change-tag ${changeClass}">${changeText}</span>
+
+        <div class="hindi-box">
+          <div class="hindi-label">Hindi mein samajhein</div>
+          <div class="hindi-text">${entry.hindi}</div>
+        </div>
+
+        ${entry.bailable !== '—' ? `
+        <div class="meta-grid">
+          <div class="meta-item">
+            <div class="meta-label">Zamaanat</div>
+            <div class="meta-val ${bailClass}">${entry.bailable}</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Cognizable</div>
+            <div class="meta-val">${entry.cognizable}</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Kahan chalega</div>
+            <div class="meta-val">${entry.trial}</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Naya Section</div>
+            <div class="meta-val" style="color:#0f6e56;font-size:16px">${newCode} ${entry.new}</div>
+          </div>
+        </div>` : ''}
+
+        <div class="action-row">
+          <button class="btn btn-wa" onclick="shareWA('${oldCode}','${key}','${newCode}','${entry.new}',\`${entry.title}\`,\`${entry.hindi}\`)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+            WhatsApp par share karein
+          </button>
+          <button class="btn btn-ai" onclick="getAIExplain('${key}','${oldCode}','${newCode}','${entry.new}',\`${entry.title}\`)">
+            🤖 AI se aur jaankari lein
+          </button>
+          <button class="btn btn-copy" onclick="copyResult('${oldCode}','${key}','${newCode}','${entry.new}',\`${entry.title}\`)">
+            📋 Copy
+          </button>
+        </div>
+        <div id="aiBox"></div>
+      </div>
+    </div>`;
+}
+
+// ============================================================
+// WHATSAPP SHARE
+// ============================================================
+function shareWA(oldCode, sec, newCode, newSec, title, hindi) {
+  const msg = `⚖️ *CourtFlow OS — Law Converter*\n\n` +
+    `*${oldCode} ${sec} → ${newCode} ${newSec}*\n` +
+    `*${title}*\n\n` +
+    `${hindi}\n\n` +
+    `📱 Free mein use karein: [CourtFlow OS link]\n` +
+    `_@legalhelp_agra_`;
+  const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+
+// ============================================================
+// COPY
+// ============================================================
+function copyResult(oldCode, sec, newCode, newSec, title) {
+  const data = getCurrentData();
+  const entry = data[sec] || data[sec.replace(/\D/g,'')];
+  const text = `${oldCode} ${sec} → ${newCode} ${newSec}: ${title}\n\n${entry?.hindi || ''}`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    btn.textContent = '✓ Copy ho gaya!';
+    setTimeout(() => btn.innerHTML = '📋 Copy', 2000);
+  });
+}
+
+// ============================================================
+// AI EXPLAIN via Claude API
+// ============================================================
+async function getAIExplain(sec, oldCode, newCode, newSec, title) {
+  const box = document.getElementById('aiBox');
+  if (!box) return;
+
+  const data = getCurrentData();
+  const entry = data[sec] || data[sec.replace(/\D/g,'')];
+  if (!entry) return;
+
+  box.innerHTML = `<div class="ai-result"><div class="ai-result-label">AI Explanation — Loading...</div><div class="ai-loading">Claude AI se jaankari aa rahi hai...</div></div>`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 1000,
+        system: `Aap ek senior district court advocate hain jo junior advocates ko samjhate hain. Hamara topic hai Indian criminal law — ${oldCode} se ${newCode} mein badlaav. Aap sirf Hindi aur Hinglish mein jawab denge. Response ek practical guide ki tarah hona chahiye jo junior advocate court mein istemal kar sake.`,
+        messages: [{
+          role: 'user',
+          content: `${oldCode} Dhara ${sec} (${title}) ke baare mein batao:\n1. Yeh dhara kab lagti hai (practical examples)\n2. ${newCode} Dhara ${newSec} mein koi zaruri badlaav hua hai\n3. Bail application mein is dhara ka use kaise karein\n4. Is dhara ke khilaf defense ke main points kya hain\n\nHindi mein, simple language mein, max 200 words.`
+        }]
+      })
+    });
+    const json = await resp.json();
+    const text = json.content?.[0]?.text || 'AI jawab nahi de paya. Dobara koshish karein.';
+    box.innerHTML = `<div class="ai-result"><div class="ai-result-label">⚡ AI Detailed Explanation</div><div class="ai-result-text">${text}</div></div>`;
+  } catch(e) {
+    box.innerHTML = `<div class="ai-result"><div class="ai-result-label">Error</div><div class="ai-result-text">AI temporarily unavailable. Dobara koshish karein.</div></div>`;
+  }
+}
+
+// ============================================================
+// EMAIL GATE
+// ============================================================
+function submitEmail() {
+  const email = document.getElementById('gateEmail').value.trim();
+  if (!email || !email.includes('@')) {
+    document.getElementById('gateEmail').style.borderColor = '#ef4444';
+    return;
+  }
+  // Here: send email to your backend / Supabase / Mailchimp
+  // For now store locally and unlock
+  localStorage.setItem('cf_email', email);
+  localStorage.setItem('cf_unlocked', 'true');
+  unlocked = true;
+  freeSearches = 0;
+  localStorage.setItem('cf_searches', '0');
+  document.getElementById('gateOverlay').classList.remove('show');
+  document.getElementById('counterBar').style.display = 'none';
+  alert('Shukriya! Aap unlock ho gaye hain. Unlimited searches enjoy karein! 🎉');
+}
+
+function skipGate() {
+  freeSearches = Math.max(0, freeSearches - 2); // Give 2 more
+  localStorage.setItem('cf_searches', freeSearches);
+  document.getElementById('gateOverlay').classList.remove('show');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderChips();
+if (freeSearches >= MAX_FREE_BEFORE_WARN && !unlocked) {
+  const left = Math.max(0, MAX_FREE - freeSearches);
+  document.getElementById('counterBar').style.display = 'flex';
+  document.getElementById('freeLeft').textContent = left;
+}
+</script>
+</body>
+</html>
